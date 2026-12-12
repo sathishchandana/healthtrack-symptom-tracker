@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>HealthTrack | Symptom journal</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/vendor/chart.umd.js" defer></script>
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="HealthTrack home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>HealthTrack</span>
+      </a>
+      <span class="topbar-note">Your personal symptom journal</span>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <p class="eyebrow">WELLNESS, ONE DAY AT A TIME</p>
+        <h1>Understand how you’re feeling.</h1>
+        <p class="intro-copy">Record symptoms, notice patterns, and bring a clearer picture to your next appointment.</p>
+      </section>
+
+      <section class="layout" aria-label="Symptom journal">
+        <div class="panel form-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">NEW ENTRY</p>
+              <h2>How are you feeling?</h2>
+            </div>
+            <span class="heading-icon" aria-hidden="true">＋</span>
+          </div>
+          <form id="symptom-form">
+            <label for="patient-id">Patient ID</label>
+            <input id="patient-id" name="patient_id" autocomplete="off" maxlength="100" placeholder="e.g. patient-001" required>
+            <label for="description">Symptom</label>
+            <textarea id="description" name="symptom_description" rows="4" maxlength="1000" placeholder="Describe what you’re experiencing…" required></textarea>
+            <div class="severity-label">
+              <label for="severity">Severity</label>
+              <output id="severity-value" for="severity">5 / 10</output>
+            </div>
+            <input id="severity" name="severity" type="range" min="1" max="10" value="5">
+            <div class="range-ends"><span>Mild</span><span>Severe</span></div>
+            <button class="primary-button" type="submit">
+              <span>Save symptom</span><span aria-hidden="true">→</span>
+            </button>
+            <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="right-column">
+          <section class="panel trend-panel">
+            <div class="panel-heading compact">
+              <div>
+                <p class="eyebrow">LAST 30 DAYS</p>
+                <h2>Severity trends</h2>
+              </div>
+              <span class="trend-legend"><i></i>Average severity</span>
+            </div>
+            <div id="trend-chart" class="chart" role="img" aria-label="Average symptom severity over the last 30 days">
+              <p class="empty-chart">Choose a patient ID to view your trend.</p>
+            </div>
+          </section>
+
+          <section class="panel logs-panel">
+            <div class="panel-heading compact logs-heading">
+              <div>
+                <p class="eyebrow">YOUR JOURNAL</p>
+                <h2>Symptom history</h2>
+              </div>
+              <span id="entry-count" class="entry-count">0 entries</span>
+            </div>
+            <div id="table-scroll" class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Symptom</th><th>Severity</th><th>Date &amp; time</th></tr>
+                </thead>
+                <tbody id="symptom-rows">
+                  <tr><td class="table-empty" colspan="3">Enter a patient ID to see logged symptoms.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <p class="privacy-note"><span aria-hidden="true">●</span> Entries are stored locally in this app’s database.</p>
+        </div>
+      </section>
+      <footer>HealthTrack is a journaling tool and does not provide medical advice.</footer>
+    </main>
+  </body>
+</html>
