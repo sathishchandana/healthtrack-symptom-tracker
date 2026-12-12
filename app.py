@@ -14,6 +14,19 @@ from pydantic import BaseModel, Field, StrictInt, StrictStr, field_validator
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATABASE_PATH = ROOT / "instance" / "healthtrack.sqlite3"
+APP_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"
+)
+SWAGGER_CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "img-src 'self' data:; "
+    "font-src 'self' data: https://cdn.jsdelivr.net; "
+    "connect-src 'self'; object-src 'none'; frame-ancestors 'none'"
+)
+SWAGGER_PATHS = {"/docs", "/docs/oauth2-redirect"}
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 
@@ -225,8 +238,7 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'"
+            SWAGGER_CSP if request.url.path in SWAGGER_PATHS else APP_CSP
         )
         return response
 

@@ -308,3 +308,39 @@ def test_dashboard_loads_chartjs_and_uses_real_api(client):
     assert 'fetch("/api/symptoms"' in frontend.text
     assert "/api/patients/" in frontend.text
     assert "new Chart(" in frontend.text
+
+
+def test_swagger_docs_csp_allows_swagger_ui_resources(client):
+    response = client.get("/docs")
+    oauth_redirect = client.get("/docs/oauth2-redirect")
+    policy = response.headers["content-security-policy"]
+
+    assert response.status_code == 200
+    assert "swagger-ui-bundle.js" in response.text
+    assert "https://cdn.jsdelivr.net" in response.text
+    assert "'unsafe-inline'" in policy
+    assert "https://cdn.jsdelivr.net" in policy
+    assert "object-src 'none'" in policy
+    assert "frame-ancestors 'none'" in policy
+    assert oauth_redirect.status_code == 200
+    assert (
+        oauth_redirect.headers["content-security-policy"]
+        == policy
+    )
+
+
+def test_openapi_and_dashboard_keep_security_headers_and_restrictive_csp(client):
+    openapi = client.get("/openapi.json")
+    dashboard = client.get("/")
+    dashboard_policy = dashboard.headers["content-security-policy"]
+
+    assert openapi.status_code == 200
+    assert openapi.headers["content-type"].startswith("application/json")
+    assert openapi.headers["x-content-type-options"] == "nosniff"
+    assert dashboard.status_code == 200
+    assert dashboard.headers["x-content-type-options"] == "nosniff"
+    assert dashboard.headers["referrer-policy"] == "no-referrer"
+    assert "script-src 'self';" in dashboard_policy
+    assert "style-src 'self';" in dashboard_policy
+    assert "'unsafe-inline'" not in dashboard_policy
+    assert "https://cdn.jsdelivr.net" not in dashboard_policy
