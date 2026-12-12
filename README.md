@@ -84,7 +84,9 @@ Tests use a separate temporary SQLite database and cover five rapid submissions,
 
 ## AI usage
 
-OpenAI Copilot (Copilot SDK in VS Code) was used to help inspect and update the application, API validation, frontend integration, tests, and this documentation. The changes were reviewed against the requirements and verified by running the pytest suite. Chart.js is a vendored third-party library; its MIT license is included at `static/vendor/CHARTJS-LICENSE.md`.
+GitHub Copilot in VS Code was used to assist with inspecting and updating the application, API validation, frontend integration, automated tests, and project documentation.
+The AI-assisted changes were reviewed against the project requirements and verified by running the pytest test suite.
+Chart.js is a vendored third-party library. Its MIT license is included at `static/vendor/CHARTJS-LICENSE.md`.
 
 ## Demo video
 
