@@ -1,93 +1,314 @@
-# HealthTrack Symptom Tracker
 
-A symptom journal with a FastAPI JSON API, SQLite persistence, and the existing responsive HealthTrack dashboard. The dashboard loads its records and daily severity averages from the API; Chart.js 4.4.8 is served locally.
+# HealthTrack – Patient Symptom Tracker
 
-## Requirements
+## 1. Project Overview
 
-- Python 3.10 or later
+HealthTrack is a web-based Patient Symptom Tracking application developed using Python and FastAPI. It allows patients to record their symptoms, provide severity levels, and view their symptom history over time.
 
-## Run locally
+The application stores symptom records in an SQLite database and displays them in a user-friendly dashboard. It also provides a chart to visualize average symptom severity over the last 30 days.
 
-Run these commands from the project folder containing `app.py` (your current folder if the prompt ends in `healthtrack-symptom-tracker\healthtrack-symptom-tracker>`):
+The main purpose of this project is to make symptom tracking simple, organized, and accessible.
 
-```powershell
-python -m pip install -r requirements.txt
-python app.py
+## 2. Project Objectives
+
+- Allow patients to submit symptom details.
+- Store symptom records securely in a database.
+- Retrieve symptom history for a particular patient.
+- Validate symptom descriptions and severity levels.
+- Display symptom records in chronological order.
+- Visualize symptom trends using a line chart.
+- Provide a simple and user-friendly interface.
+
+## 3. Key Features
+
+### 3.1 Symptom Submission
+- Enter a patient ID.
+- Enter a symptom description.
+- Select symptom severity from 1 to 10.
+- Submit symptom records through the dashboard.
+
+### 3.2 Symptom History
+- Retrieve all symptom records for a specific patient.
+- Display symptom descriptions, severity levels, and timestamps.
+- Show the oldest entries first and the latest entries at the bottom.
+
+### 3.3 Input Validation
+- Symptom descriptions cannot be empty.
+- Severity must be between 1 and 10.
+- Invalid requests return appropriate error responses.
+
+### 3.4 Symptom Trend Visualization
+- Displays average symptom severity over the last 30 days.
+- Uses a line chart for easy visualization.
+- Helps users understand changes in symptom severity over time.
+
+### 3.5 Error Handling
+- Handles invalid input.
+- Handles API and server errors.
+- Provides feedback when network requests fail.
+
+## 4. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| FastAPI | REST API development |
+| SQLite | Database management |
+| HTML | Webpage structure |
+| CSS | User interface styling |
+| JavaScript | Frontend functionality and API integration |
+| Chart.js | Symptom trend visualization |
+| Pytest | Automated testing |
+| Uvicorn | Running the FastAPI application |
+
+## 5. Project Structure
+
+```text
+healthtrack-symptom-tracker/
+│
+├── app.py
+├── requirements.txt
+├── README.md
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── vendor/
+│
+├── templates/
+│   └── index.html
+│
+├── tests/
+│   └── test_app.py
+│
+└── instance/
+    └── healthtrack.db
 ```
 
-If your prompt is instead in the outer folder ending in `healthtrack-symptom-tracker>`, first enter the project folder:
+Note: The structure above is illustrative. Check your actual folders and filenames before changing this section. The local database inside `instance/` is excluded from Git.
 
-```powershell
-cd .\healthtrack-symptom-tracker
-python -m pip install -r requirements.txt
-python app.py
+## 6. Installation and Setup
+
+Follow these steps to run the project locally.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/sathishchandana/healthtrack-symptom-tracker.git
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). FastAPI's interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+### Step 2: Navigate to the Project Folder
 
-The persistent SQLite database is created at `instance/healthtrack.sqlite3`. To select another database, set `SYMPTOM_DB_PATH` before starting the server:
-
-```powershell
-$env:SYMPTOM_DB_PATH = "C:\data\healthtrack.sqlite3"
-python app.py
+```bash
+cd healthtrack-symptom-tracker
 ```
 
-## API
+If your repository contains a nested project folder, navigate into the folder containing `app.py` and `requirements.txt`.
 
-### Add a symptom
+### Step 3: Create a Virtual Environment
 
-`POST /api/symptoms`
+```bash
+python -m venv venv
+```
+
+### Step 4: Activate the Virtual Environment
+
+For Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 6: Run the Application
+
+```bash
+python -m uvicorn app:app --reload
+```
+
+### Step 7: Open the Application
+
+Open your browser and visit:
+
+- Dashboard: http://127.0.0.1:8000/
+- API Documentation: http://127.0.0.1:8000/docs
+- OpenAPI Schema: http://127.0.0.1:8000/openapi.json
+
+## 7. Database Design
+
+The application uses SQLite to store patient symptom records.
+
+Each symptom record contains the following information:
+
+| Field | Description |
+|---|---|
+| Patient ID | Identifies the patient |
+| Symptom Description | Describes the symptom |
+| Severity | Symptom severity from 1 to 10 |
+| Timestamp | Date and time when the symptom was recorded |
+
+The application supports storing multiple symptom records for the same patient. Each record has its own timestamp, allowing symptom history to be displayed in chronological order.
+
+## 8. API Documentation
+
+The application provides REST API endpoints using FastAPI.
+
+### 8.1 Submit a Symptom
+
+**Endpoint:**
+
+```http
+POST /api/symptoms
+```
+
+**Purpose:**
+
+Accepts a new symptom record and stores it in the database.
+
+**Example Request:**
 
 ```json
 {
-  "patient_id": "patient-001",
-  "description": "Mild headache",
-  "severity": 3
+  "patient_id": "P101",
+  "symptom_description": "Headache",
+  "severity": 7
 }
 ```
 
-Returns `201 Created` with a success message and the saved record. Patient ID and description must be non-empty strings after trimming; severity must be an integer from 1 through 10 (booleans, decimals, and numeric strings are rejected). Validation failures return `422` with field-specific details.
+The API validates the input before saving the record.
 
-### List a patient's symptoms
+### 8.2 Retrieve Patient Symptoms
 
-`GET /api/patients/{patient_id}/symptoms`
+**Endpoint:**
 
-Returns only that patient's records in ascending timestamp order. Each record contains `id`, `patient_id`, `description`, `severity`, and a UTC `timestamp`.
+```http
+GET /api/patients/{patient_id}/symptoms
+```
 
-### Get severity trends
+**Purpose:**
 
-`GET /api/patients/{patient_id}/trends`
+Retrieves all symptom records belonging to a particular patient.
 
-Returns average severity grouped by UTC date for the rolling 30 days. Dates with no symptom logs are omitted.
+The records are returned in ascending timestamp order.
 
-## Database and timestamps
+**Example:**
 
-SQLite assigns each record a unique integer primary key. Timestamps are UTC ISO 8601 strings with microsecond precision, made unique across records with a database index and a transaction-protected monotonic timestamp check. The app migrates the original `symptom_description` column to `description` without dropping stored entries; duplicate legacy timestamps are made unique during migration. The database and its records persist across application restarts.
+```http
+GET /api/patients/P101/symptoms
+```
 
-## Tests
+### 8.3 Retrieve Symptom Trends
 
-Run the pytest suite from the repository folder:
+**Endpoint:**
 
-```powershell
+```http
+GET /api/patients/{patient_id}/trends
+```
+
+**Purpose:**
+
+Retrieves daily average symptom severity data for the patient's recent 30-day trend.
+
+The returned data is used to display the symptom trend line chart.
+
+## 9. Frontend Implementation
+
+The frontend is developed using HTML, CSS, and JavaScript.
+
+The dashboard provides:
+
+- A form to submit symptom records.
+- Input fields for patient ID, symptom description, and severity.
+- A table to display patient symptom history.
+- A line chart to visualize symptom trends.
+- Error messages for invalid inputs and failed requests.
+
+JavaScript communicates with the FastAPI backend using HTTP requests.
+
+## 10. Testing
+
+Automated tests are implemented using Pytest.
+
+The tests cover:
+
+- Saving multiple symptom records.
+- Retrieving patient symptom history.
+- Checking chronological sorting.
+- Validating symptom descriptions.
+- Validating severity values.
+- Checking patient-specific data retrieval.
+- Verifying database persistence.
+- Checking symptom trend calculations.
+- Testing dashboard and API security headers.
+
+### Run Tests
+
+Execute the following command from the project folder:
+
+```bash
 python -m pytest -v
 ```
 
-Tests use a separate temporary SQLite database and cover five rapid submissions, unique IDs and timestamps, ascending sorting, input validation, patient isolation, switching between P001 and P002, refreshing their histories, persistence after an app restart, rolling 30-day averages, legacy database migration, and dashboard/API wiring.
+**Test Results:**
 
-## Key decisions and privacy
+Update this section with your actual final test output.
 
-- FastAPI provides request validation, JSON endpoints, and interactive API documentation. SQLite keeps setup local and dependency-light.
-- Patient IDs are supplied by the user; this demo intentionally has no authentication or patient identity system. Do not expose it to the public internet or use it for real patient data without appropriate access controls, encryption, and privacy safeguards.
-- Chart.js is bundled locally so the severity chart does not need a third-party CDN.
-- The dashboard's existing layout and visual styling were preserved; only its API, loading/error states, and chart behavior were updated.
-- HealthTrack is a journaling tool and does not provide medical advice.
+Example:
 
-## AI usage
+```text
+20 passed
+```
+
+## 11. Key Design Decisions
+
+### SQLite Database
+SQLite was selected because it is lightweight, simple to configure, and suitable for this project.
+
+### FastAPI Backend
+FastAPI provides a simple way to create REST APIs and automatically generates interactive API documentation.
+
+### Timestamp-Based Sorting
+Symptom records are retrieved in ascending timestamp order so that patients can view their symptom history chronologically.
+
+### Input Validation
+Input validation helps prevent empty symptom descriptions and invalid severity values.
+
+### Chart.js Visualization
+Chart.js is used to display average symptom severity trends in a clear line chart.
+
+### Automated Testing
+Pytest is used to verify the correctness of API operations, database behavior, validation, and application functionality.
+
+## 12. AI Usage Disclosure
 
 GitHub Copilot in VS Code was used to assist with inspecting and updating the application, API validation, frontend integration, automated tests, and project documentation.
+
 The AI-assisted changes were reviewed against the project requirements and verified by running the pytest test suite.
+
 Chart.js is a vendored third-party library. Its MIT license is included at `static/vendor/CHARTJS-LICENSE.md`.
 
-## Demo video
+## 13. Future Enhancements
 
-Record a screen-share demo locally after starting the app. Show creating and reviewing symptom entries, the severity trend, and the API/database implementation. The presenter should narrate the walkthrough and ensure the video meets the requested duration and size limits. No demo video is included in this repository.
+- Patient authentication and login.
+- Secure role-based access.
+- Export symptom history as PDF.
+- Email notifications and reminders.
+- Advanced symptom analytics.
+- Integration with healthcare platforms.
+
+## 14. Conclusion
+
+HealthTrack provides a simple and organized way to record, store, retrieve, and visualize patient symptoms.
+
+The project demonstrates the use of Python, FastAPI, SQLite, frontend technologies, REST APIs, data validation, and automated testing to develop a complete web application.
+
+## 15. GitHub Repository
+
+**Project Repository:**
+
+https://github.com/sathishchandana/healthtrack-symptom-tracker
