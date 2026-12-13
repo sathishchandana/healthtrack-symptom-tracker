@@ -8,6 +8,17 @@ HealthTrack is a web-based Patient Symptom Tracking application developed using 
 The application stores symptom records in an SQLite database and displays them in a user-friendly dashboard. It also provides a chart to visualize average symptom severity over the last 30 days.
 
 The main purpose of this project is to make symptom tracking simple, organized, and accessible.
+## 2. Live Demo
+
+The HealthTrack application is deployed on Render and can be accessed using the link below.
+
+**Live Application:**  
+https://healthtrack-symptom-tracker.onrender.com/
+
+**GitHub Repository:**  
+https://github.com/sathishchandana/healthtrack-symptom-tracker
+
+You can open the live application to submit symptoms, view patient symptom history, and explore symptom trends.
 
 ## 2. Project Objectives
 
